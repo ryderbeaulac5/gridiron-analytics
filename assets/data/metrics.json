@@ -1,0 +1,233 @@
+```json
+{
+  "metrics": [
+    {
+      "id": "passer_rating",
+      "name": "Passer Rating",
+      "category": "quarterback",
+      "scale": "0 - 158.3",
+      "definition": "A statistical formula that evaluates a quarterback's performance by combining completion percentage, yards per attempt, touchdowns, and interceptions.",
+      "simple_explanation": "Think of it like a grade for QBs. Higher is better. 100+ is excellent, 80-100 is good, below 80 needs improvement.",
+      "formula": {
+        "steps": [
+          "1. (Completion % - 30) / 20 = Comp Component",
+          "2. (Yards per Attempt - 3) / 4 = Yards Component",
+          "3. TD per Attempt / 0.05 = TD Component",
+          "4. 0.095 - (Interceptions per Attempt / 0.04) = Int Component",
+          "5. Add all components, multiply by 100/6, cap at 2.375 per component"
+        ],
+        "summary": "Rating = ((comp% + yards + TD - Int)/6) × 100"
+      },
+      "scale_interpretation": {
+        "158.3": "Perfect (Literally impossible)",
+        "120_158": "Elite QB season",
+        "100_120": "Very good",
+        "85_100": "Above average",
+        "70_85": "Average",
+        "below_70": "Below average/struggling"
+      },
+      "why_it_matters": "Historically the standard way to compare quarterbacks. Used in MVP voting. Quick snapshot of QB performance.",
+      "limitations": [
+        "Doesn't account for situation (up by 30 vs down by 30)",
+        "Heavily influenced by game context",
+        "Doesn't measure QB decision-making quality",
+        "Volume-based metric (more attempts can inflate rating)"
+      ],
+      "real_example": {
+        "player": "Patrick Mahomes",
+        "year": 2023,
+        "rating": 121.5,
+        "stats": {
+          "completions": 388,
+          "attempts": 628,
+          "completion_percent": "61.8%",
+          "passing_yards": 5250,
+          "touchdowns": 41,
+          "interceptions": 10
+        },
+        "interpretation": "Elite season. One of the best QB performances in NFL history."
+      },
+      "related_metrics": ["QBR", "EPA", "CPOE"],
+      "historical_context": "Created in 1973. Still widely used but considered incomplete by modern analysts. Many advanced metrics built to address its limitations."
+    },
+    {
+      "id": "epa",
+      "name": "EPA (Expected Points Added)",
+      "category": "advanced_general",
+      "scale": "-7.0 to +7.0 (per play)",
+      "definition": "A context-based metric that measures how many expected points a play adds or subtracts based on down, distance, and field position.",
+      "simple_explanation": "Imagine each situation in football has a point value. If a play improves that value, it's positive EPA. If it decreases it, negative EPA.",
+      "formula": {
+        "steps": [
+          "1. Determine expected points at play start (based on down, distance, field position)",
+          "2. Determine expected points after the play",
+          "3. EPA = Points After - Points Before"
+        ],
+        "summary": "EPA = Change in Expected Points"
+      },
+      "scale_interpretation": {
+        "above_0_3": "Excellent play",
+        "0_0_3": "Good play/slight improvement",
+        "neg_0_3_0": "Below average/slight decline",
+        "below_neg_0_3": "Poor play/major decline"
+      },
+      "why_it_matters": "Context-aware. Recognizes that gaining 10 yards on 3rd-and-2 is much better than 3rd-and-10. More predictive of team success than traditional stats.",
+      "limitations": [
+        "Requires complex modeling",
+        "Not intuitive for casual fans initially",
+        "Dependent on accurate play classification",
+        "Doesn't account for exceptional circumstances"
+      ],
+      "real_example": {
+        "scenario": "3rd and 2, own 40-yard line",
+        "situation": "10 expected points to drive if conversion",
+        "play_result": "QB completes 15-yard pass, new down, own 25-yard line",
+        "new_situation": "12 expected points to drive",
+        "epa": "+2.0",
+        "interpretation": "Great play! Added 2 expected points"
+      },
+      "related_metrics": ["Passer Rating", "QBR", "Success Rate"],
+      "historical_context": "Developed by Advanced Football Analytics and Football Outsiders around 2011. Revolutionized how analysts evaluate plays and players."
+    },
+    {
+      "id": "qbr",
+      "name": "QBR (Total Quarterback Rating)",
+      "category": "quarterback",
+      "scale": "0 - 100",
+      "definition": "ESPN's advanced metric that measures QB performance adjusted for game context, including clutch situations, pressure, and actual game impact.",
+      "simple_explanation": "QBR tries to measure 'did the QB's play help the team win?' It's like passer rating but accounts for pressure and whether plays actually mattered.",
+      "formula": {
+        "complexity": "Proprietary ESPN formula",
+        "steps": [
+          "Uses EPA as foundation",
+          "Weights plays by importance (clutch factor)",
+          "Adjusts for pressure (sack rate, defensive pressure)",
+          "Accounts for receiver separation and difficulty",
+          "Scales to 0-100 where 50 = average"
+        ],
+        "summary": "Complex proprietary calculation by ESPN"
+      },
+      "scale_interpretation": {
+        "above_75": "Elite performance",
+        "60_75": "Very good",
+        "50_60": "Above average",
+        "40_50": "Below average",
+        "below_40": "Poor performance"
+      },
+      "why_it_matters": "Weighs clutch moments more heavily. Recognizes that 4th quarter in close game matters more than garbage time. More predictive of team success than Passer Rating.",
+      "limitations": [
+        "Proprietary - can't fully replicate without ESPN data",
+        "Clutch weighting is subjective",
+        "Doesn't fully account for team context",
+        "Can be volatile week to week"
+      ],
+      "real_example": {
+        "scenario": "Mahomes has amazing passer rating but team was winning by 30",
+        "passer_rating": "120+",
+        "qbr": "58",
+        "interpretation": "Game wasn't close so his individual performance impact was limited. Garbage time inflation."
+      },
+      "vs_passer_rating": {
+        "passer_rating": "Pure statistical formula, volume-based",
+        "qbr": "Context-aware, clutch-weighted, team-outcome focused",
+        "correlation": "~0.75 - Generally agree but significant differences"
+      },
+      "related_metrics": ["EPA", "Passer Rating", "CPOE"],
+      "historical_context": "Introduced by ESPN in 2011. Addresses many passer rating limitations but remains controversial due to proprietary formula."
+    },
+    {
+      "id": "cpoe",
+      "name": "CPOE (Completion % Over Expected)",
+      "category": "quarterback",
+      "scale": "-10% to +10%",
+      "definition": "Measures how much a QB's actual completion percentage exceeds or falls short of the expected completion percentage for his throws.",
+      "simple_explanation": "Easy throws (open receivers) should be completed. Harder throws (tight coverage) less likely. CPOE shows if QB exceeds or misses expectations.",
+      "formula": {
+        "steps": [
+          "1. Model expected completion % based on receiver separation",
+          "2. Track actual completion % on same throws",
+          "3. CPOE = Actual % - Expected %"
+        ],
+        "summary": "CPOE = Actual Completions - Expected Completions (based on difficulty)"
+      },
+      "scale_interpretation": {
+        "above_3": "Elite passer",
+        "1_3": "Above average",
+        "neg_1_1": "Average",
+        "neg_3_neg_1": "Below average",
+        "below_neg_3": "Struggling"
+      },
+      "why_it_matters": "Isolates QB accuracy from receiver play. If receivers are always open, completion % inflates. CPOE shows true accuracy.",
+      "limitations": [
+        "Requires precise receiver separation measurement",
+        "Next Gen Stats only (not widely available)",
+        "Doesn't account for QB ability to create separation",
+        "Changes based on playcalling"
+      ],
+      "real_example": {
+        "scenario": "Two QBs both with 65% completion",
+        "qb1": {
+          "expected_completion_pct": "60%",
+          "cpoe": "+5%",
+          "interpretation": "Actually very good - threw harder passes than average"
+        },
+        "qb2": {
+          "expected_completion_pct": "70%",
+          "cpoe": "-5%",
+          "interpretation": "Below expectations - had easier throws but didn't execute"
+        }
+      },
+      "related_metrics": ["Passer Rating", "QBR", "EPA"],
+      "historical_context": "Developed using Next Gen Stats tracking data. Modern metric that isolates individual QB skill from supporting cast."
+    },
+    {
+      "id": "success_rate",
+      "name": "Success Rate",
+      "category": "advanced_general",
+      "scale": "0% - 100%",
+      "definition": "Percentage of plays that increase a team's win probability. A simple metric: did this play help or hurt the team's chances to win?",
+      "simple_explanation": "Every play either improves or worsens a team's chance to win. Success rate = % of plays that improved chances. Higher = more consistent execution.",
+      "formula": {
+        "steps": [
+          "1. Calculate win probability before each play",
+          "2. Calculate win probability after each play",
+          "3. Mark play as 'success' if win probability improved",
+          "4. Success Rate = Successful Plays / Total Plays"
+        ],
+        "summary": "Success Rate = (Plays that increased win probability) / (Total plays)"
+      },
+      "scale_interpretation": {
+        "above_55": "Excellent execution",
+        "50_55": "Good execution",
+        "45_50": "Average",
+        "40_45": "Below average",
+        "below_40": "Poor execution"
+      },
+      "why_it_matters": "Simple, intuitive metric. Teams that consistently execute (high success rate) tend to win more games. Predictive of team success.",
+      "limitations": [
+        "Simplified binary (success/failure)",
+        "Doesn't capture magnitude of success",
+        "Heavily influenced by game situation and score",
+        "Can be misleading in blowouts"
+      ],
+      "real_example": {
+        "situation": "1st and 10, tied game, own 20-yard line",
+        "expected_win_prob_before": "50%",
+        "play": "5-yard gain",
+        "expected_win_prob_after": "51%",
+        "result": "SUCCESS (win probability improved)",
+        "season_avg": "52% success rate means team does good things most of the time"
+      },
+      "related_metrics": ["EPA", "QBR", "Win Probability"],
+      "historical_context": "Simplified version of EPA. Used by Football Outsiders and many modern analysts. Easier to understand than EPA."
+    }
+  ],
+  "glossary": {
+    "advanced_metric": "Statistics beyond traditional box scores, using context and probability.",
+    "context_based": "Metric that accounts for situation (score, down, distance, field position).",
+    "volume_metric": "Statistics that increase with more plays (like total passing yards).",
+    "efficiency_metric": "Statistics that measure how well you do per opportunity.",
+    "win_probability": "Estimated % chance a team wins based on current game situation."
+  }
+}
+```
